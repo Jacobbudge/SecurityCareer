@@ -24,7 +24,7 @@ GitHub (private repo) and Claude Code (logic, integrations).
 - Every assistant-proposed change is recorded in `assistant_changes` (proposed, approved/rejected, result).
 
 ## Build order
-1. DONE: Supabase project "PersonalWorkbench" connected. Base schema was created by Lovable (text columns for status/priority/severity; events use `start`/`end`). 001_init.sql is a design reference only and must NOT be applied. 002_assistant_audit_and_event_dedupe.sql is applied (assistant_changes, events.external_uid, indexes). RLS owner-only policies verified on all tables; security advisor clean.
+1. DONE: Supabase project "PersonalWorkbench" connected. Base schema was created by Lovable (text columns for status/priority/severity; events use `start`/`end`). 001_init.sql is a design reference only and must NOT be applied. 002_assistant_audit_and_event_dedupe.sql is applied (assistant_changes, events.external_uid, indexes). RLS owner-only policies verified on all tables; security advisor clean. 004_require_mfa_policies.sql is applied (restrictive "Require MFA" policy on every table: password-only sessions get no data).
 2. Today, Clients, Log screens
 3. Plan screen and recurring tasks, Templates
 4. ICS calendar import (read-only)
