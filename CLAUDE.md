@@ -18,13 +18,13 @@ GitHub (private repo) and Claude Code (logic, integrations).
 
 ## Security rules
 - Single user. Row-level security on every table: `user_id = auth.uid()`. No public access, no sign-up page.
-- MFA required. Sessions expire sensibly.
+- MFA is optional (decision 2026-12-07). The app asks for a code only if an authenticator is enrolled. Sessions expire sensibly.
 - The Claude API key never reaches the browser.
 - The assistant may only propose changes. Writes happen after I tap Approve. It can add or update actions, log entries, risks and exceptions. Deleting needs a separate confirmation.
 - Every assistant-proposed change is recorded in `assistant_changes` (proposed, approved/rejected, result).
 
 ## Build order
-1. DONE: Supabase project "PersonalWorkbench" connected. Base schema was created by Lovable (text columns for status/priority/severity; events use `start`/`end`). 001_init.sql is a design reference only and must NOT be applied. 002_assistant_audit_and_event_dedupe.sql is applied (assistant_changes, events.external_uid, indexes). RLS owner-only policies verified on all tables; security advisor clean. 004_require_mfa_policies.sql is applied (restrictive "Require MFA" policy on every table: password-only sessions get no data).
+1. DONE: Supabase project "PersonalWorkbench" connected. Base schema was created by Lovable (text columns for status/priority/severity; events use `start`/`end`). 001_init.sql is a design reference only and must NOT be applied. 002_assistant_audit_and_event_dedupe.sql is applied (assistant_changes, events.external_uid, indexes). RLS owner-only policies verified on all tables; security advisor clean. 004 added a restrictive "Require MFA" policy on every table and 005 removed it again (MFA made optional); see applied-migrations.
 2. Today, Clients, Log screens
 3. Plan screen and recurring tasks, Templates
 4. ICS calendar import (read-only)
