@@ -1,9 +1,11 @@
 // Strict rules for what the assistant may propose. Anything not listed here is rejected.
-// Value lists MUST match what the app UI uses (check against the Lovable screens).
+// Value lists MUST match what the app UI uses. Verified against the Lovable repo
+// (client-security-compass, src/lib/areas.ts and the risk form) on 2026-12-07.
 
 export const ENUMS = {
   area: ["incident_response", "vulnerability_mgmt", "m365_hardening", "compliance", "client_advisory", "team_process"],
-  status: ["open", "in_progress", "blocked", "done"],
+  actionStatus: ["open", "in_progress", "done"],
+  riskStatus: ["open", "mitigating", "accepted", "closed"],
   priority: ["low", "medium", "high"],
   recurrence: ["none", "daily", "weekly", "monthly", "quarterly"],
   severity: ["low", "medium", "high", "critical"],
@@ -43,7 +45,7 @@ export const TABLES: Record<string, TableSpec> = {
       client_code: code,
       area: { kind: "enum", values: ENUMS.area },
       due_date: date,
-      status: { kind: "enum", values: ENUMS.status },
+      status: { kind: "enum", values: ENUMS.actionStatus },
       priority: { kind: "enum", values: ENUMS.priority },
       recurrence: { kind: "enum", values: ENUMS.recurrence },
     },
@@ -66,7 +68,7 @@ export const TABLES: Record<string, TableSpec> = {
       client_code: code,
       title: { kind: "text", max: 200 },
       severity: { kind: "enum", values: ENUMS.severity },
-      status: { kind: "enum", values: ENUMS.status },
+      status: { kind: "enum", values: ENUMS.riskStatus },
       review_date: date,
     },
     required: ["client_code", "title"],

@@ -36,7 +36,12 @@ GitHub (private repo) and Claude Code (logic, integrations).
    - Deletes only on actions and log entries, and need a second confirmation.
    - Identifiers (emails, IPs, hostnames, URLs) in my messages or proposals are rejected.
    - Needs secret ANTHROPIC_API_KEY in Supabase Edge Function secrets. Needs the chat UI (lovable-prompt-assistant-chat.md).
-   - validate.ts value lists (status, priority, recurrence, severity) must match what the UI uses. Check and align.
+   - validate.ts value lists verified against the app on 2026-12-07: action status open/in_progress/done; risk status open/mitigating/accepted/closed; priority low/medium/high; severity low/medium/high/critical; recurrence none/daily/weekly/monthly/quarterly. Keep them in sync if the UI changes.
+
+## Where things live
+- The Lovable app (screens, TanStack Start + React) is the separate repo Jacobbudge/client-security-compass. It already has auth with MFA gate, Today/Clients/Log/Plan/Templates/Settings/Assistant screens, recurrence rules, a review pack (src/lib/review-pack.ts) and tests.
+- That repo's AGENTS.md says: do not add or edit its supabase/migrations/, do not rewrite pushed history, keep the connected branch working. Ask Lovable for schema changes.
+- This repo holds the Supabase edge functions, applied SQL and docs. The app is still missing: the calendar section in Settings, and the real assistant chat (its src/lib/assistant.ts is a placeholder, and the chat screen inserts chat_messages itself, which must be removed because the function saves them).
 6. Reminders, export ("review pack" grouped by area)
 
 ## UX rules

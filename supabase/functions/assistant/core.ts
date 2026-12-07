@@ -79,7 +79,7 @@ export async function buildContext(sb: SB, now: Date): Promise<string> {
   const iso = (ms: number) => new Date(ms).toISOString();
   const [clients, risks, exceptions, actions, logs, events] = await Promise.all([
     sb.from("clients").select("id, code, label, next_qsr_date, qsr_cadence_months, notes").order("next_qsr_date", { ascending: true, nullsFirst: false }).limit(50),
-    sb.from("risks").select("id, client_id, title, severity, status, review_date").order("review_date", { ascending: true, nullsFirst: false }).limit(50),
+    sb.from("risks").select("id, client_id, title, severity, status, review_date").neq("status", "closed").order("review_date", { ascending: true, nullsFirst: false }).limit(50),
     sb.from("exceptions").select("id, client_id, description, reason, expiry_date").order("expiry_date", { ascending: true, nullsFirst: false }).limit(50),
     sb.from("actions").select("id, client_id, title, area, due_date, status, priority, recurrence").neq("status", "done").order("due_date", { ascending: true, nullsFirst: false }).limit(60),
     sb.from("log_entries").select("id, client_id, entry_date, area, summary, outcome").gte("entry_date", londonDate(new Date(now.getTime() - 30 * day))).order("entry_date", { ascending: false }).limit(40),
