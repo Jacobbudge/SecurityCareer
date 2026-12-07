@@ -1,4 +1,4 @@
-# Work Hub: project instructions
+# Daybook: project instructions
 
 Personal, single-user, mobile-first web app for planning and tracking my work as a
 security team lead at an IT managed service provider. Built with Lovable (UI),

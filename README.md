@@ -1,4 +1,4 @@
-# Work Hub (SecurityCareer)
+# Daybook (SecurityCareer)
 
 Personal, single-user, mobile-first tool for planning and tracking my security team lead work.
 Stack: Lovable (UI), Supabase (database, auth, edge functions), GitHub, Claude Code.
