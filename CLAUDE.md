@@ -37,6 +37,7 @@ GitHub (private repo) and Claude Code (logic, integrations).
    - Identifiers (emails, IPs, hostnames, URLs) in my messages or proposals are rejected.
    - Needs secret ANTHROPIC_API_KEY in Supabase Edge Function secrets. Needs the chat UI (lovable-prompt-assistant-chat.md).
    - validate.ts value lists verified against the app on 2026-12-07: action status open/in_progress/done; risk status open/mitigating/accepted/closed; priority low/medium/high; severity low/medium/high/critical; recurrence none/daily/weekly/monthly/quarterly. Keep them in sync if the UI changes.
+5b. DONE: migration 006 (tickets, qsr_reviews, qsr_check_items, access_items, extra risk/exception fields) applied directly, with Tickets, QSR and Access screens in the app; assistant v6 reads and proposes changes to tickets and access items. Pasted text and PDF/Word/PowerPoint text are cleaned in the browser (src/lib/scrub.ts) with a preview before sending; the assistant also answers general how-to questions.
 6. Reminders, export ("review pack" grouped by area)
 
 ## Where things live
