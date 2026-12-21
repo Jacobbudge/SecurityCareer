@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { decide, PROPOSE_TOOL, runChat } from "./core.ts";
+import { decide, runChat, TOOLS } from "./core.ts";
 import type { CallModel } from "./core.ts";
 
 const CORS = {
@@ -19,7 +19,7 @@ function makeCallModel(apiKey: string): CallModel {
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: MODEL, max_tokens: 1500, system, messages, tools: [PROPOSE_TOOL] }),
+      body: JSON.stringify({ model: MODEL, max_tokens: 1500, system, messages, tools: TOOLS }),
       signal: AbortSignal.timeout(60_000),
     });
     if (!res.ok) {

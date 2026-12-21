@@ -12,6 +12,7 @@ export const ENUMS = {
   ticketStatus: ["open", "in_progress", "waiting", "closed"],
   ticketKind: ["event", "incident", "request", "other"],
   accessStatus: ["requested", "pending", "granted", "blocked"],
+  noteKind: ["playbook", "lesson", "answer"],
 } as const;
 
 type FieldSpec =
@@ -116,6 +117,16 @@ TABLES.access_items = {
   deletable: false,
 };
 
+TABLES.notes = {
+  fields: {
+    title: { kind: "text", max: 120 },
+    body: { kind: "text", max: 4000 },
+    kind: { kind: "enum", values: ENUMS.noteKind },
+  },
+  required: ["title", "body"],
+  deletable: false,
+};
+
 export const OPERATIONS = ["insert", "update", "delete"] as const;
 
 export interface Proposal {
@@ -130,7 +141,18 @@ const CODE = /^[A-Za-z0-9][A-Za-z0-9-]{1,19}$/;
 const TLDS = "com|net|org|io|co\\.uk|uk|local|corp|internal|lan|gov|edu|info|biz|cloud|app|dev|ai|me|us|eu|de|fr|nl|ie|sh";
 
 /** Returns the kinds of identifier found in text. Empty array means it looks clean. */
-export function findIdentifiers(text: string): string[] {
+// Public admin portals and vendor docs that appear in how-to notes. They name a product, not a client,
+// so they are allowed. Anything else that looks like a hostname is still rejected.
+export const VENDOR_HOSTS = [
+  "entra.microsoft.com", "portal.azure.com", "admin.microsoft.com", "security.microsoft.com",
+  "intune.microsoft.com", "admin.exchange.microsoft.com", "compliance.microsoft.com",
+  "learn.microsoft.com", "support.microsoft.com", "login.microsoftonline.com", "partner.microsoft.com",
+  "central.sophos.com", "support.sophos.com", "docs.sophos.com",
+];
+
+export function findIdentifiers(input: string): string[] {
+  let text = input;
+  for (const h of VENDOR_HOSTS) text = text.replace(new RegExp(`(?<![a-z0-9.-])${h.replace(/\./g, "\\.")}(?![a-z0-9-])`, "gi"), "");
   const found: string[] = [];
   if (/https?:\/\/\S+/i.test(text)) found.push("a web address");
   if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text)) found.push("an email address");
