@@ -81,13 +81,15 @@ const fmt = (v: unknown) => (v === null || v === undefined || v === "" ? "-" : S
 export async function buildContext(sb: SB, now: Date): Promise<string> {
   const day = 86_400_000;
   const iso = (ms: number) => new Date(ms).toISOString();
-  const [clients, risks, exceptions, actions, logs, events] = await Promise.all([
+  const [clients, risks, exceptions, actions, logs, events, tickets, access] = await Promise.all([
     sb.from("clients").select("id, code, label, next_qsr_date, qsr_cadence_months, notes").order("next_qsr_date", { ascending: true, nullsFirst: false }).limit(50),
     sb.from("risks").select("id, client_id, title, severity, status, review_date").neq("status", "closed").order("review_date", { ascending: true, nullsFirst: false }).limit(50),
     sb.from("exceptions").select("id, client_id, description, reason, expiry_date").order("expiry_date", { ascending: true, nullsFirst: false }).limit(50),
     sb.from("actions").select("id, client_id, title, area, due_date, status, priority, recurrence").neq("status", "done").order("due_date", { ascending: true, nullsFirst: false }).limit(60),
     sb.from("log_entries").select("id, client_id, entry_date, area, summary, outcome").gte("entry_date", londonDate(new Date(now.getTime() - 30 * day))).order("entry_date", { ascending: false }).limit(40),
     sb.from("events").select("title, start, end").gte("start", iso(now.getTime() - day)).lte("start", iso(now.getTime() + 7 * day)).order("start", { ascending: true }).limit(40),
+    sb.from("tickets").select("id, client_id, ticket_number, title, status, kind, checked, opened_on").neq("status", "closed").order("opened_on", { ascending: false }).limit(40),
+    sb.from("access_items").select("id, system, status, owner, follow_up_date").neq("status", "granted").order("follow_up_date", { ascending: true, nullsFirst: false }).limit(30),
   ]);
 
   const clientRows = (clients.data ?? []) as Record<string, unknown>[];
@@ -105,6 +107,10 @@ export async function buildContext(sb: SB, now: Date): Promise<string> {
   for (const a of (actions.data ?? []) as Record<string, unknown>[]) lines.push(`${cc(a.client_id)} | ${a.title} | ${a.area} | ${fmt(a.due_date)} | ${a.status} | ${a.priority} | ${fmt(a.recurrence)} | ${a.id}`);
   lines.push("", "WORK LOG, LAST 30 DAYS (date | area | client | summary | outcome | id)");
   for (const l of (logs.data ?? []) as Record<string, unknown>[]) lines.push(`${l.entry_date} | ${l.area} | ${cc(l.client_id)} | ${l.summary} | ${fmt(l.outcome)} | ${l.id}`);
+  lines.push("", "OPEN TICKETS (client | number | title | status | kind | checked | opened | id)");
+  for (const t of (tickets.data ?? []) as Record<string, unknown>[]) lines.push(`${cc(t.client_id)} | ${t.ticket_number} | ${t.title} | ${t.status} | ${t.kind} | ${fmt(t.checked)} | ${t.opened_on} | ${t.id}`);
+  lines.push("", "ACCESS NOT YET GRANTED (system | status | who can grant | follow up | id)");
+  for (const a of (access.data ?? []) as Record<string, unknown>[]) lines.push(`${a.system} | ${a.status} | ${fmt(a.owner)} | ${fmt(a.follow_up_date)} | ${a.id}`);
   lines.push("", "CALENDAR, NEXT 7 DAYS (start | end | title)");
   for (const e of (events.data ?? []) as Record<string, unknown>[]) lines.push(`${e.start} | ${fmt(e.end)} | ${e.title}`);
   return lines.join("\n");

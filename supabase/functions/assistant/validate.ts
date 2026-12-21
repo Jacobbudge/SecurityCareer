@@ -9,6 +9,9 @@ export const ENUMS = {
   priority: ["low", "medium", "high"],
   recurrence: ["none", "daily", "weekly", "monthly", "quarterly"],
   severity: ["low", "medium", "high", "critical"],
+  ticketStatus: ["open", "in_progress", "waiting", "closed"],
+  ticketKind: ["event", "incident", "request", "other"],
+  accessStatus: ["requested", "pending", "granted", "blocked"],
 } as const;
 
 type FieldSpec =
@@ -84,6 +87,33 @@ export const TABLES: Record<string, TableSpec> = {
     required: ["client_code", "description"],
     deletable: false,
   },
+};
+
+TABLES.tickets = {
+  fields: {
+    ticket_number: { kind: "text", max: 12 },
+    client_code: code,
+    title: { kind: "text", max: 200 },
+    status: { kind: "enum", values: ENUMS.ticketStatus },
+    kind: { kind: "enum", values: ENUMS.ticketKind },
+    checked: { kind: "text", max: 1000 },
+    closing_note: { kind: "text", max: 1000 },
+    closed_on: date,
+  },
+  required: ["ticket_number", "title"],
+  deletable: false,
+};
+
+TABLES.access_items = {
+  fields: {
+    system: { kind: "text", max: 80 },
+    status: { kind: "enum", values: ENUMS.accessStatus },
+    owner: { kind: "text", max: 60 },
+    follow_up_date: date,
+    notes: { kind: "text", max: 500 },
+  },
+  required: ["system"],
+  deletable: false,
 };
 
 export const OPERATIONS = ["insert", "update", "delete"] as const;
