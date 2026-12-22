@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { decide, runChat, TOOLS } from "./core.ts";
+import { decide, runChat, TOOLS, WEB_FETCH_TOOL } from "./core.ts";
 import type { CallModel } from "./core.ts";
 
 const CORS = {
@@ -15,13 +15,21 @@ const json = (body: unknown, status = 200) =>
 const MODEL = Deno.env.get("ASSISTANT_MODEL") ?? "claude-sonnet-5-5";
 
 function makeCallModel(apiKey: string): CallModel {
-  return async (system, messages) => {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
+  const post = (system: string, messages: unknown[], tools: unknown[]) =>
+    fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: MODEL, max_tokens: 1500, system, messages, tools: TOOLS }),
+      body: JSON.stringify({ model: MODEL, max_tokens: 1500, system, messages, tools }),
       signal: AbortSignal.timeout(60_000),
     });
+  return async (system, messages, opts) => {
+    let res = await post(system, messages, opts?.web ? [...TOOLS, WEB_FETCH_TOOL] : TOOLS);
+    if (!res.ok && opts?.web && [400, 404, 422].includes(res.status)) {
+      // The page reader was refused (for example not offered for this model): carry on without it and say so.
+      console.error("web fetch tool refused with HTTP", res.status);
+      res = await post(system, messages, TOOLS);
+      if (res.ok) return { ...(await res.json()), web_unavailable: true };
+    }
     if (!res.ok) {
       // Do not pass the provider's response body on: it can echo request details.
       console.error("assistant model call failed with HTTP", res.status);

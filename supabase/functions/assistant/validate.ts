@@ -150,8 +150,31 @@ export const VENDOR_HOSTS = [
   "central.sophos.com", "support.sophos.com", "docs.sophos.com",
 ];
 
+// Public web links the assistant may be given to read (decision 2026-12-22). A link is allowed only if it is plain
+// https to a normal public domain: no login, port, query string or fragment, and no IP address or internal name.
+const BLOCKED_HOST_SUFFIXES = [".local", ".internal", ".corp", ".lan", ".home", ".intranet", ".localdomain", ".localhost"];
+const URL_RE = /https?:\/\/[^\s<>"'\])]+/gi;
+const trimUrl = (s: string) => s.replace(/[.,;:!?]+$/, "");
+
+export function isPublicHttpsUrl(raw: string): boolean {
+  try {
+    const u = new URL(trimUrl(raw));
+    if (u.protocol !== "https:" || u.username || u.password || u.port || u.search || u.hash) return false;
+    const host = u.hostname.toLowerCase();
+    if (!/^[a-z0-9.-]+$/.test(host) || !host.includes(".") || /^[\d.]+$/.test(host)) return false;
+    return !BLOCKED_HOST_SUFFIXES.some((s) => host.endsWith(s));
+  } catch {
+    return false;
+  }
+}
+
+export function extractUrls(text: string): string[] {
+  return (text.match(URL_RE) ?? []).map(trimUrl);
+}
+
 export function findIdentifiers(input: string): string[] {
-  let text = input;
+  // Allowed public links are removed first; any other link or hostname is still reported below.
+  let text = input.replace(URL_RE, (m) => (isPublicHttpsUrl(m) ? " " : m));
   for (const h of VENDOR_HOSTS) text = text.replace(new RegExp(`(?<![a-z0-9.-])${h.replace(/\./g, "\\.")}(?![a-z0-9-])`, "gi"), "");
   const found: string[] = [];
   if (/https?:\/\/\S+/i.test(text)) found.push("a web address");
